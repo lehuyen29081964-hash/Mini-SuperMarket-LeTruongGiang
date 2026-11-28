@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MiniSupermarket.API/MiniSupermarket.API.csproj" Id="61d88ae2-5066-4edf-8132-cf4753d8dbcf" />
+  <Project Path="MiniSupermarket.WinForms/MiniSupermarket.WinForms.csproj" Id="f900641e-3c54-4c8b-80b9-b91444f92a8e" />
+</Solution>
