@@ -1,0 +1,18 @@
+{
+  "version": "0.2.1",
+  "configurations": [
+    {
+      "name": "MiniSupermarket API + WinForms",
+      "projects": [
+        {
+          "path": "MiniSupermarket.API\\MiniSupermarket.API.csproj",
+          "action": "Start"
+        },
+        {
+          "path": "MiniSupermarket.WinForms\\MiniSupermarket.WinForms.csproj",
+          "action": "Start"
+        }
+      ]
+    }
+  ]
+}
