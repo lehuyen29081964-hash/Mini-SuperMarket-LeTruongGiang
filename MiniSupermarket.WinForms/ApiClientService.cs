@@ -1,70 +1,44 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Text;
 using System.Text.Json;
 
-namespace MiniSupermarket.WinForms;
-
-internal static class ApiClientService
+namespace MiniSupermarket.WinForms
 {
-    public static async Task LoginAsync(string username, string password)
+    public static class ApiClientService
     {
-        using var response = await ApiClient.Client.PostAsJsonAsync("auth/login", new LoginRequest(username, password));
-        await ApiClient.EnsureSuccessAsync(response);
-
-        var loginResponse = await response.Content.ReadFromJsonAsync<LoginResponse>()
-            ?? throw new JsonException("API không trả về thông tin đăng nhập.");
-        var role = GetRoleFromToken(loginResponse.AccessToken);
-        SessionManager.StartSession(loginResponse.AccessToken, role);
-    }
-
-    public static HttpClient GetAuthenticatedClient()
-    {
-        if (string.IsNullOrWhiteSpace(SessionManager.JwtToken))
+        private static readonly HttpClient _client = new HttpClient
         {
-            throw new InvalidOperationException("Chưa có phiên đăng nhập hợp lệ.");
+            BaseAddress = new Uri("http://localhost:5091/api/")
+        };
+
+        public static async Task<bool> LoginAsync(string username, string password)
+        {
+            var loginObj = new { Username = username, Password = password };
+            var response = await _client.PostAsJsonAsync("auth/login", loginObj);
+            if (response.IsSuccessStatusCode)
+            {
+                var jsonString = await response.Content.ReadAsStringAsync();
+                using var doc = JsonDocument.Parse(jsonString);
+                SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
+                SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
+                return true;
+            }
+            return false;
         }
 
-        ApiClient.Client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
-        return ApiClient.Client;
-    }
-
-    private static string GetRoleFromToken(string token)
-    {
-        var segments = token.Split('.');
-        if (segments.Length != 3)
+        public static async Task<string> GetDataWithTokenAsync(string endpoint)
         {
-            throw new JsonException("JWT token API trả về không hợp lệ.");
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+            var response = await _client.GetAsync(endpoint);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadAsStringAsync();
+            }
+            else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                throw new Exception("Phiên làm việc hết hạn hoặc chưa đăng nhập!");
+            }
+            throw new Exception("Lỗi khi gọi dữ liệu từ Server.");
         }
-
-        var payload = segments[1].Replace('-', '+').Replace('_', '/');
-        payload = payload.PadRight(payload.Length + (4 - payload.Length % 4) % 4, '=');
-        using var document = JsonDocument.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(payload)));
-
-        if (TryGetRole(document.RootElement, "role", out var role)
-            || TryGetRole(document.RootElement, "http://schemas.microsoft.com/ws/2008/06/identity/claims/role", out role))
-        {
-            return role;
-        }
-
-        throw new JsonException("JWT token không chứa role hợp lệ.");
     }
-
-    private static bool TryGetRole(JsonElement payload, string claimName, out string role)
-    {
-        if (payload.TryGetProperty(claimName, out var roleClaim)
-            && roleClaim.ValueKind == JsonValueKind.String
-            && !string.IsNullOrWhiteSpace(roleClaim.GetString()))
-        {
-            role = roleClaim.GetString()!;
-            return true;
-        }
-
-        role = string.Empty;
-        return false;
-    }
-
-    private sealed record LoginRequest(string Username, string Password);
-    private sealed record LoginResponse(string AccessToken);
 }
