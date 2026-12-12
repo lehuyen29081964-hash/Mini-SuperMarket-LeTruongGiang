@@ -4,7 +4,7 @@ namespace MiniSupermarket.WinForms
     {
         public static HttpClient Client { get; } = new()
         {
-            BaseAddress = new Uri("https://localhost:7234/api/"),
+            BaseAddress = new Uri("https://localhost:5091/api/"),
             Timeout = TimeSpan.FromSeconds(15)
         };
 

@@ -14,6 +14,36 @@ namespace MiniSupermarket.WinForms
         {
             InitializeComponent();
             this.StartPosition = FormStartPosition.CenterScreen;
+            txtPass.UseSystemPasswordChar = true;
+        }
+
+        private static string ExtractRoleFromJwt(string jwt)
+        {
+            try
+            {
+                var parts = jwt.Split('.');
+                if (parts.Length < 2) return string.Empty;
+
+                string payload = parts[1].Replace('-', '+').Replace('_', '/');
+                switch (payload.Length % 4)
+                {
+                    case 2: payload += "=="; break;
+                    case 3: payload += "="; break;
+                }
+
+                var bytes = Convert.FromBase64String(payload);
+                using var doc = JsonDocument.Parse(bytes);
+                foreach (var prop in doc.RootElement.EnumerateObject())
+                {
+                    if (prop.Name.Equals("role", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.EndsWith("/role", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return prop.Value.ToString();
+                    }
+                }
+            }
+            catch { }
+            return string.Empty;
         }
 
         private async void btnLogin_Click(object sender, EventArgs e)
@@ -37,8 +67,50 @@ namespace MiniSupermarket.WinForms
                     var jsonString = await response.Content.ReadAsStringAsync();
                     using var doc = JsonDocument.Parse(jsonString);
 
-                    SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
-                    SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
+                    JsonElement target = doc.RootElement;
+                    if (target.ValueKind == JsonValueKind.Object)
+                    {
+                        foreach (var prop in target.EnumerateObject())
+                        {
+                            if (prop.Name.Equals("data", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == JsonValueKind.Object)
+                            {
+                                target = prop.Value;
+                                break;
+                            }
+                        }
+
+                        string token = string.Empty;
+                        string role = string.Empty;
+
+                        foreach (var prop in target.EnumerateObject())
+                        {
+                            if (prop.Name.Equals("token", StringComparison.OrdinalIgnoreCase) ||
+                                prop.Name.Equals("accessToken", StringComparison.OrdinalIgnoreCase) ||
+                                prop.Name.Equals("jwtToken", StringComparison.OrdinalIgnoreCase))
+                            {
+                                token = prop.Value.GetString() ?? string.Empty;
+                            }
+                            else if (prop.Name.Equals("role", StringComparison.OrdinalIgnoreCase) ||
+                                     prop.Name.Equals("userRole", StringComparison.OrdinalIgnoreCase))
+                            {
+                                role = prop.Value.GetString() ?? string.Empty;
+                            }
+                        }
+
+                        if (string.IsNullOrEmpty(role) && !string.IsNullOrEmpty(token))
+                        {
+                            role = ExtractRoleFromJwt(token);
+                        }
+
+                        if (string.IsNullOrEmpty(token))
+                        {
+                            MessageBox.Show("Phản hồi từ server chưa chứa token:\n" + jsonString, "Lỗi dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            return;
+                        }
+
+                        SessionManager.JwtToken = token;
+                        SessionManager.CurrentRole = string.IsNullOrEmpty(role) ? "Admin" : role;
+                    }
 
                     MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
