@@ -1,146 +1,88 @@
 # MiniSupermarket
 
-Đồ án quản lý siêu thị mini, gồm **Backend ASP.NET Core Web API** và **Frontend Windows Forms**. Ứng dụng minh họa các thao tác quản lý danh mục và khách hàng thông qua REST API.
+Đồ án quản lý siêu thị mini gồm backend ASP.NET Core Web API và giao diện Windows Forms trên .NET 8. Hệ thống quản lý nhóm hàng, khách hàng và xác thực người dùng bằng JWT.
 
-## Tổng quan
+## Cấu trúc Solution
 
-| Thành phần | Công nghệ | Mô tả |
-|---|---|---|
-| `MiniSupermarket.API` | ASP.NET Core Web API, .NET 8 | Cung cấp REST API cho danh mục và khách hàng. Dữ liệu hiện được lưu **In-Memory** trong RAM. |
-| `MiniSupermarket.WinForms` | Windows Forms, .NET 8 | Giao diện desktop có màn hình chính và các form quản lý danh mục, khách hàng. |
+- `MiniSupermarket.API`: REST API, controller xác thực và nghiệp vụ, model có kiểm tra dữ liệu bằng Data Annotations. Dữ liệu nhóm hàng và khách hàng hiện lưu In-Memory.
+- `MiniSupermarket.WinForms`: ứng dụng desktop gồm `FormLogin`, `FormCategoryManagement` và `FormCustomerManagement`; `ApiModels.cs` chứa các DTO, `SessionManager.cs` quản lý token và client gọi API.
+- `Mini-SuperMarket-LeTruongGiang.sln`: solution gồm hai project trên.
 
-> **Lưu ý về dữ liệu:** Vì API sử dụng In-Memory, thay đổi dữ liệu chỉ tồn tại trong phiên chạy hiện tại và sẽ mất khi khởi động lại API.
+Dữ liệu In-Memory chỉ tồn tại trong phiên chạy API và được khởi tạo lại khi API khởi động lại.
 
 ## Chức năng
 
-### Danh mục (Categories)
+### Nhóm hàng
 
-- Tải và hiển thị danh sách danh mục.
-- Tìm kiếm danh mục theo tên.
-- Thêm danh mục mới.
-- Chỉnh sửa tên và mô tả danh mục đã chọn.
-- Xóa danh mục đã chọn sau khi xác nhận.
-- Chọn một dòng trong bảng để đưa thông tin lên các trường nhập liệu.
+- Xem/tải danh sách, tìm theo tên, thêm mới, cập nhật tên/mô tả và xóa sau khi xác nhận.
+- Tên bắt buộc, tối đa 100 ký tự; mô tả tối đa 255 ký tự.
 
-### Khách hàng (Customers)
+### Khách hàng
 
-- Tải và hiển thị danh sách khách hàng.
-- Tìm kiếm theo tên hoặc số điện thoại.
-- Thêm khách hàng mới.
-- Chỉnh sửa tên, số điện thoại, địa chỉ và điểm thưởng.
-- Xóa khách hàng đã chọn sau khi xác nhận.
-- Chọn một dòng trong bảng để đưa thông tin lên các trường nhập liệu.
-- API tự tính hạng thành viên theo điểm thưởng: Kim cương (từ 1.000), Vàng (từ 500), Bạc (từ 100), Thành viên (dưới 100).
+- Xem/tải danh sách, tìm theo tên hoặc số điện thoại, thêm mới, cập nhật và xóa.
+- Tên bắt buộc, từ 2 đến 100 ký tự; số điện thoại theo mẫu `0` kèm 9 chữ số; địa chỉ tối đa 250 ký tự; điểm từ 0 đến 1.000.000.
+- Số điện thoại phải duy nhất; trùng số điện thoại API trả `409 Conflict`.
+- Hạng thẻ có thể chọn: Chuẩn, Bạc, Vàng, Bạch Kim. Mặc định là Chuẩn.
 
-## API endpoints
+## JWT và phân quyền
 
-Địa chỉ gốc khi chạy profile HTTP:
+`FormLogin` gửi thông tin đăng nhập đến `POST /api/auth/login`. `AuthController` xác thực tài khoản, phát hành JWT có thời hạn 2 giờ và trả về `{ success, token, role }`. `SessionManager` lưu token/vai trò và gắn `Authorization: Bearer <token>` cho các request từ các form quản lý.
 
-```text
-http://localhost:5091/api
-```
+Tài khoản dùng cho bài thực hành:
 
-### Categories
-
-| Method | Endpoint | Mô tả |
+| Tên đăng nhập | Mật khẩu | Vai trò |
 |---|---|---|
-| `GET` | `/api/categories` | Lấy toàn bộ danh mục |
-| `GET` | `/api/categories/{id}` | Lấy danh mục theo ID |
-| `GET` | `/api/categories/search?keyword={keyword}` | Tìm danh mục theo tên |
-| `POST` | `/api/categories` | Thêm danh mục |
-| `PUT` | `/api/categories/{id}` | Cập nhật danh mục |
-| `DELETE` | `/api/categories/{id}` | Xóa danh mục |
+| `admin` | `123456` | Admin |
+| `cashier` | `123456` | Cashier |
 
-Ví dụ dữ liệu gửi khi thêm/cập nhật:
+- Cả Admin và Cashier được truy cập CRUD/tìm kiếm nhóm hàng và khách hàng.
+- `GET /api/categories/admin-dashboard` chỉ dành cho Admin.
+- `GET /api/categories/staff-pos` dành cho Admin và Cashier.
+- Chỉ Admin được xóa khách hàng; giao diện cũng khóa nút xóa với Cashier.
+- Swagger dùng HTTP Bearer/JWT. Đăng nhập qua endpoint trên, sao chép token vào nút **Authorize**; Swagger tự thêm tiền tố Bearer.
 
-```json
-{
-  "categoryName": "Đồ uống",
-  "description": "Nước giải khát và nước đóng chai"
-}
-```
+Khóa ký JWT mẫu được cấu hình tại `MiniSupermarket.API/appsettings.json`. Với triển khai thực tế, hãy thay khóa mẫu bằng secret an toàn được quản lý ngoài mã nguồn.
 
-### Customers
+## API
 
-| Method | Endpoint | Mô tả |
-|---|---|---|
-| `GET` | `/api/customers` | Lấy toàn bộ khách hàng |
-| `GET` | `/api/customers/{id}` | Lấy khách hàng theo ID |
-| `GET` | `/api/customers/search?keyword={keyword}` | Tìm theo tên hoặc số điện thoại |
-| `POST` | `/api/customers` | Thêm khách hàng |
-| `PUT` | `/api/customers/{id}` | Cập nhật khách hàng |
-| `DELETE` | `/api/customers/{id}` | Xóa khách hàng |
+API HTTP mặc định: `http://localhost:5091`; Swagger UI: `http://localhost:5091/swagger`.
 
-Ví dụ dữ liệu gửi khi thêm/cập nhật:
+| Method | Endpoint | Quyền | Mô tả |
+|---|---|---|---|
+| `POST` | `/api/auth/login` | Công khai | Đăng nhập và nhận JWT |
+| `GET` | `/api/categories` | Admin, Cashier | Danh sách nhóm hàng |
+| `GET` | `/api/categories/{id}` | Admin, Cashier | Chi tiết nhóm hàng |
+| `GET` | `/api/categories/search?keyword={keyword}` | Admin, Cashier | Tìm nhóm hàng |
+| `POST` | `/api/categories` | Admin, Cashier | Thêm nhóm hàng |
+| `PUT` | `/api/categories/{id}` | Admin, Cashier | Sửa nhóm hàng |
+| `DELETE` | `/api/categories/{id}` | Admin, Cashier | Xóa nhóm hàng |
+| `GET` | `/api/categories/admin-dashboard` | Admin | Endpoint dashboard |
+| `GET` | `/api/categories/staff-pos` | Admin, Cashier | Endpoint POS |
+| `GET` | `/api/customers` | Admin, Cashier | Danh sách khách hàng |
+| `GET` | `/api/customers/{id}` | Admin, Cashier | Chi tiết khách hàng |
+| `GET` | `/api/customers/search?keyword={keyword}` | Admin, Cashier | Tìm khách hàng |
+| `POST` | `/api/customers` | Admin, Cashier | Thêm khách hàng |
+| `PUT` | `/api/customers/{id}` | Admin, Cashier | Sửa khách hàng |
+| `DELETE` | `/api/customers/{id}` | Admin | Xóa khách hàng |
 
-```json
-{
-  "customerName": "Nguyễn Văn An",
-  "phoneNumber": "0901234567",
-  "address": "Quận 1, TP.HCM",
-  "rewardPoints": 1200
-}
-```
-
-Hạng thành viên được API tính tự động dựa trên `rewardPoints`; số điện thoại khách hàng phải là duy nhất.
-
-## Cấu hình và chạy trong Visual Studio
+## Chạy trong Visual Studio
 
 ### Yêu cầu
 
-- Windows và Visual Studio có workload **.NET desktop development**.
-- .NET 8 SDK.
+- Windows, Visual Studio với workload **.NET desktop development**.
+- .NET 8 SDK và .NET 8 runtimes cho ASP.NET Core và Windows Desktop.
 
 ### Chạy đồng thời API và WinForms
 
-1. Mở `Mini-SuperMarket-LeTruongGiang.sln` trong Visual Studio.
-2. Trong **Solution Explorer**, nhấp phải solution và chọn **Configure Startup Projects...** (hoặc **Set Startup Projects...**, tùy phiên bản Visual Studio).
-3. Chọn **Multiple startup projects**.
-4. Đặt **Action = Start** cho cả `MiniSupermarket.API` và `MiniSupermarket.WinForms`.
-5. Với `MiniSupermarket.API`, chọn launch profile **http**. Profile này chạy API tại `http://localhost:5091`.
-6. Nhấn **F5** để chạy đồng thời; API khởi động cùng ứng dụng WinForms.
+1. Mở `Mini-SuperMarket-LeTruongGiang.sln`.
+2. Nhấp phải solution, chọn **Configure Startup Projects...** / **Set Startup Projects...**.
+3. Chọn **Multiple startup projects**, đặt **Start** cho `MiniSupermarket.API` và `MiniSupermarket.WinForms`.
+4. Chọn profile `http` cho API (cổng `5091`), sau đó nhấn **F5**.
+5. Đăng nhập bằng một trong các tài khoản thực hành ở trên.
 
-Solution cũng có cấu hình khởi chạy Visual Studio tại `Mini-SuperMarket-LeTruongGiang.slnLaunch` với tên **MiniSupermarket API + WinForms**. Nếu phiên bản Visual Studio nhận cấu hình này, có thể chọn cấu hình đó thay cho việc thiết lập thủ công ở trên.
+Có thể chạy riêng API bằng profile `http` và mở Swagger tại `http://localhost:5091/swagger`. Profile `https` dùng `https://localhost:7234` và HTTP `http://localhost:5091`. WinForms hiện gọi API qua HTTP cổng `5091`; nếu đổi cổng, cập nhật `SessionManager.ApiBaseUrl`.
 
-WinForms gọi API tại `http://localhost:5091/api/`, nên cần đảm bảo API dùng profile HTTP trên đúng cổng `5091`. Nếu đổi cổng API, cập nhật `BaseAddress` trong `MiniSupermarket.WinForms/ApiClient.cs` cho khớp.
-
-### Chạy riêng từng project
-
-- Chạy API: đặt `MiniSupermarket.API` làm startup project và chọn profile **http**.
-- Chạy giao diện: đặt `MiniSupermarket.WinForms` làm startup project; API phải đang chạy ở cổng `5091` để các chức năng dữ liệu hoạt động.
-
-## Swagger và kiểm tra nhanh
-
-Khi API chạy ở môi trường Development, Swagger UI có tại:
-
-```text
-http://localhost:5091/swagger
-```
-
-Có thể kiểm tra nhanh một endpoint bằng trình duyệt:
-
-```text
-http://localhost:5091/api/categories
-```
-
-## Cấu trúc solution
-
-```text
-.
-├── MiniSupermarket.API/
-│   ├── Controllers/
-│   ├── Models/
-│   └── Properties/launchSettings.json
-├── MiniSupermarket.WinForms/
-│   ├── Form1.cs
-│   ├── FormCustomerManagement.cs
-│   ├── FormCategoryManagement.cs
-│   └── ApiClient.cs
-├── Mini-SuperMarket-LeTruongGiang.sln
-└── README.md
-```
-
-## 5. Tác giả
+## Tác giả
 
 - **Họ tên sinh viên:** Lê Trường Giang
 - **Mã sinh viên:** 2124110226

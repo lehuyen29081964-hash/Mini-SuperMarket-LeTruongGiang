@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
 
@@ -5,25 +6,17 @@ namespace MiniSupermarket.API.Controllers
 {
     [Route("api/[controller]")] // Định tuyến cơ sở: /api/customers
     [ApiController]
+    [Authorize(Roles = "Admin,Cashier")]
     public class CustomersController : ControllerBase
     {
         // Dữ liệu mẫu lưu tạm trên RAM (In-Memory)
         private static readonly List<Customer> _customers = new()
         {
-            new Customer { CustomerId = 1, CustomerName = "Nguyễn Văn An", PhoneNumber = "0901234567", Address = "Quận 1, TP.HCM", RewardPoints = 1200, MembershipRank = "Kim cương" },
+            new Customer { CustomerId = 1, CustomerName = "Nguyễn Văn An", PhoneNumber = "0901234567", Address = "Quận 1, TP.HCM", RewardPoints = 1200, MembershipRank = "Bạch Kim" },
             new Customer { CustomerId = 2, CustomerName = "Trần Thị Bích", PhoneNumber = "0912345678", Address = "Quận 3, TP.HCM", RewardPoints = 650, MembershipRank = "Vàng" },
             new Customer { CustomerId = 3, CustomerName = "Lê Hoàng Nam", PhoneNumber = "0987654321", Address = "Quận Bình Thạnh, TP.HCM", RewardPoints = 220, MembershipRank = "Bạc" },
-            new Customer { CustomerId = 4, CustomerName = "Phạm Minh Thư", PhoneNumber = "0933445566", Address = "TP. Thủ Đức", RewardPoints = 50, MembershipRank = "Thành viên" }
+            new Customer { CustomerId = 4, CustomerName = "Phạm Minh Thư", PhoneNumber = "0933445566", Address = "TP. Thủ Đức", RewardPoints = 50, MembershipRank = "Chuẩn" }
         };
-
-        // Hàm nghiệp vụ nội bộ: Tự động tính hạng thẻ dựa trên điểm tích lũy
-        private string CalculateRank(int points)
-        {
-            if (points >= 1000) return "Kim cương";
-            if (points >= 500) return "Vàng";
-            if (points >= 100) return "Bạc";
-            return "Thành viên";
-        }
 
         // 1. READ: Lấy toàn bộ danh sách khách hàng (GET /api/customers)
         [HttpGet]
@@ -70,15 +63,13 @@ namespace MiniSupermarket.API.Controllers
                 return BadRequest(new { message = "Tên khách hàng và Số điện thoại không được để trống!" });
             }
 
-            // Kiểm tra trùng số điện thoại
-            if (_customers.Any(c => c.PhoneNumber == newCustomer.PhoneNumber.Trim()))
+            newCustomer.PhoneNumber = newCustomer.PhoneNumber.Trim();
+            if (_customers.Any(c => c.PhoneNumber == newCustomer.PhoneNumber))
             {
-                return BadRequest(new { message = "Số điện thoại này đã được đăng ký!" });
+                return Conflict(new { message = "Số điện thoại này đã được đăng ký!" });
             }
 
             newCustomer.CustomerId = _customers.Count > 0 ? _customers.Max(c => c.CustomerId) + 1 : 1;
-            newCustomer.PhoneNumber = newCustomer.PhoneNumber.Trim();
-            newCustomer.MembershipRank = CalculateRank(newCustomer.RewardPoints);
 
             _customers.Add(newCustomer);
 
@@ -95,23 +86,24 @@ namespace MiniSupermarket.API.Controllers
                 return NotFound(new { message = "Không tìm thấy khách hàng cần sửa!" });
             }
 
-            // Kiểm tra trùng SĐT với khách hàng khác
-            if (_customers.Any(c => c.PhoneNumber == updateCustomer.PhoneNumber.Trim() && c.CustomerId != id))
+            updateCustomer.PhoneNumber = updateCustomer.PhoneNumber.Trim();
+            if (_customers.Any(c => c.PhoneNumber == updateCustomer.PhoneNumber && c.CustomerId != id))
             {
-                return BadRequest(new { message = "Số điện thoại đã thuộc về khách hàng khác!" });
+                return Conflict(new { message = "Số điện thoại đã thuộc về khách hàng khác!" });
             }
 
             customer.CustomerName = updateCustomer.CustomerName;
-            customer.PhoneNumber = updateCustomer.PhoneNumber.Trim();
+            customer.PhoneNumber = updateCustomer.PhoneNumber;
             customer.Address = updateCustomer.Address;
             customer.RewardPoints = updateCustomer.RewardPoints;
-            customer.MembershipRank = CalculateRank(updateCustomer.RewardPoints); // Tự động cập nhật lại hạng
+            customer.MembershipRank = updateCustomer.MembershipRank;
 
             return NoContent();
         }
 
         // 6. DELETE: Xóa khách hàng theo ID (DELETE /api/customers/{id})
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public IActionResult Delete(int id)
         {
             var customer = _customers.FirstOrDefault(c => c.CustomerId == id);
