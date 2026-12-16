@@ -5,45 +5,12 @@ namespace MiniSupermarket.WinForms
 {
     public partial class FormLogin : Form
     {
-        private static readonly HttpClient _client = new HttpClient
-        {
-            BaseAddress = new Uri("http://localhost:5091/api/")
-        };
-
         public FormLogin()
         {
             InitializeComponent();
             this.StartPosition = FormStartPosition.CenterScreen;
+            this.TopMost = true;
             txtPass.UseSystemPasswordChar = true;
-        }
-
-        private static string ExtractRoleFromJwt(string jwt)
-        {
-            try
-            {
-                var parts = jwt.Split('.');
-                if (parts.Length < 2) return string.Empty;
-
-                string payload = parts[1].Replace('-', '+').Replace('_', '/');
-                switch (payload.Length % 4)
-                {
-                    case 2: payload += "=="; break;
-                    case 3: payload += "="; break;
-                }
-
-                var bytes = Convert.FromBase64String(payload);
-                using var doc = JsonDocument.Parse(bytes);
-                foreach (var prop in doc.RootElement.EnumerateObject())
-                {
-                    if (prop.Name.Equals("role", StringComparison.OrdinalIgnoreCase) ||
-                        prop.Name.EndsWith("/role", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return prop.Value.ToString();
-                    }
-                }
-            }
-            catch { }
-            return string.Empty;
         }
 
         private async void btnLogin_Click(object sender, EventArgs e)
@@ -59,70 +26,35 @@ namespace MiniSupermarket.WinForms
 
             try
             {
-                var loginData = new { Username = username, Password = password };
-                var response = await _client.PostAsJsonAsync("auth/login", loginData);
+                using var client = new HttpClient { BaseAddress = new Uri(SessionManager.ApiBaseUrl) };
+                var response = await client.PostAsJsonAsync("auth/login", new { Username = username, Password = password });
+                var responseBody = await response.Content.ReadAsStringAsync();
 
-                if (response.IsSuccessStatusCode)
+                if (!response.IsSuccessStatusCode)
                 {
-                    var jsonString = await response.Content.ReadAsStringAsync();
-                    using var doc = JsonDocument.Parse(jsonString);
-
-                    JsonElement target = doc.RootElement;
-                    if (target.ValueKind == JsonValueKind.Object)
-                    {
-                        foreach (var prop in target.EnumerateObject())
-                        {
-                            if (prop.Name.Equals("data", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == JsonValueKind.Object)
-                            {
-                                target = prop.Value;
-                                break;
-                            }
-                        }
-
-                        string token = string.Empty;
-                        string role = string.Empty;
-
-                        foreach (var prop in target.EnumerateObject())
-                        {
-                            if (prop.Name.Equals("token", StringComparison.OrdinalIgnoreCase) ||
-                                prop.Name.Equals("accessToken", StringComparison.OrdinalIgnoreCase) ||
-                                prop.Name.Equals("jwtToken", StringComparison.OrdinalIgnoreCase))
-                            {
-                                token = prop.Value.GetString() ?? string.Empty;
-                            }
-                            else if (prop.Name.Equals("role", StringComparison.OrdinalIgnoreCase) ||
-                                     prop.Name.Equals("userRole", StringComparison.OrdinalIgnoreCase))
-                            {
-                                role = prop.Value.GetString() ?? string.Empty;
-                            }
-                        }
-
-                        if (string.IsNullOrEmpty(role) && !string.IsNullOrEmpty(token))
-                        {
-                            role = ExtractRoleFromJwt(token);
-                        }
-
-                        if (string.IsNullOrEmpty(token))
-                        {
-                            MessageBox.Show("Phản hồi từ server chưa chứa token:\n" + jsonString, "Lỗi dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            return;
-                        }
-
-                        SessionManager.JwtToken = token;
-                        SessionManager.CurrentRole = string.IsNullOrEmpty(role) ? "Admin" : role;
-                    }
-
-                    MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                    FormCategoryManagement mainForm = new FormCategoryManagement();
-                    this.Hide();
-                    mainForm.ShowDialog();
-                    this.Close();
+                    MessageBox.Show(responseBody, "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
                 }
-                else
+
+                using var document = JsonDocument.Parse(responseBody);
+                var result = document.RootElement;
+                if (!result.GetProperty("success").GetBoolean())
                 {
-                    MessageBox.Show("Sai tài khoản hoặc mật khẩu!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Đăng nhập thất bại.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
                 }
+
+                SessionManager.JwtToken = result.GetProperty("token").GetString()
+                    ?? throw new InvalidOperationException("Phản hồi đăng nhập không chứa token.");
+                SessionManager.CurrentRole = result.GetProperty("role").GetString()
+                    ?? throw new InvalidOperationException("Phản hồi đăng nhập không chứa role.");
+
+                MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                using var mainForm = new FormCategoryManagement();
+                Hide();
+                mainForm.ShowDialog();
+                Close();
             }
             catch (Exception ex)
             {

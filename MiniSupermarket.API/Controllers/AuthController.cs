@@ -26,10 +26,8 @@ public class AuthController(IConfiguration configuration) : ControllerBase
             return Unauthorized(new { message = "Tên đăng nhập hoặc mật khẩu không đúng." });
         }
 
-        var issuer = configuration["Jwt:Issuer"]
-            ?? throw new InvalidOperationException("Cấu hình Jwt:Issuer chưa được thiết lập.");
-        var key = configuration["Jwt:Key"]
-            ?? throw new InvalidOperationException("Cấu hình Jwt:Key chưa được thiết lập.");
+        var key = configuration["JwtSettings:Secret"]
+            ?? throw new InvalidOperationException("Cấu hình JwtSettings:Secret chưa được thiết lập.");
         var expiresAt = DateTime.UtcNow.AddHours(2);
         var claims = new[]
         {
@@ -40,16 +38,15 @@ public class AuthController(IConfiguration configuration) : ControllerBase
             new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
             SecurityAlgorithms.HmacSha256);
         var token = new JwtSecurityToken(
-            issuer: issuer,
             claims: claims,
             expires: expiresAt,
             signingCredentials: signingCredentials);
 
         return Ok(new
         {
-            accessToken = new JwtSecurityTokenHandler().WriteToken(token),
-            tokenType = "Bearer",
-            expiresAt
+            success = true,
+            token = new JwtSecurityTokenHandler().WriteToken(token),
+            role
         });
     }
 
