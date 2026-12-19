@@ -1,18 +1,24 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace MiniSupermarket.API.Models
 {
-    // Lớp biểu diễn thực thể Nhóm hàng hóa trong siêu thị mini
+    [Table("Categories")]
     public class Category
     {
-        // Mã định danh nhóm hàng (Khóa chính)
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int CategoryId { get; set; }
 
-        [Required]
-        [StringLength(100)]
+        [Required(ErrorMessage = "Tên nhóm hàng không được để trống!")]
+        [StringLength(100, ErrorMessage = "Tên nhóm hàng không vượt quá 100 ký tự")]
         public string CategoryName { get; set; } = string.Empty;
 
         [StringLength(255)]
         public string? Description { get; set; }
+
+        [JsonIgnore]
+        public virtual ICollection<Product>? Products { get; set; }
     }
 }
