@@ -32,7 +32,7 @@ Dữ liệu được lưu trong SQL Server database `MiniSupermarketDb`; dữ li
 
 ## SQL Server và EF Core Code-First (Buổi 3)
 
-Database có sáu bảng nghiệp vụ: `Users` (tài khoản/nhân viên), `Categories` (nhóm hàng), `Products` (sản phẩm), `Customers` (khách hàng), `Orders` (hóa đơn) và `OrderDetails` (chi tiết hóa đơn). `Orders.UserId` tham chiếu `Users`, `Orders.CustomerId` tham chiếu tùy chọn `Customers`, `OrderDetails.OrderId` tham chiếu `Orders`, và `OrderDetails.ProductId` tham chiếu `Products`; `Products.CategoryId` tham chiếu `Categories`. Username, mã hóa đơn và số điện thoại có unique index. Seed giữ nguyên 5 nhóm hàng, 6 sản phẩm và 3 khách hàng hiện tại; bổ sung hai tài khoản, một hóa đơn và hai dòng chi tiết hóa đơn mẫu.
+Database có sáu bảng nghiệp vụ: `Users` (tài khoản/nhân viên), `Categories` (nhóm hàng), `Products` (sản phẩm), `Customers` (khách hàng), `Orders` (hóa đơn) và `OrderDetails` (chi tiết hóa đơn). `Orders.UserId` tham chiếu `Users`, `Orders.CustomerId` tham chiếu tùy chọn `Customers`, `OrderDetails.OrderId` tham chiếu `Orders`, và `OrderDetails.ProductId` tham chiếu `Products`; `Products.CategoryId` tham chiếu `Categories`. Username, mã hóa đơn và số điện thoại có unique index. Seed gồm 5 nhóm hàng, 14 sản phẩm, 8 khách hàng và 15 tài khoản; giữ các dữ liệu gốc, đồng thời thêm 13 tài khoản, 8 sản phẩm và 5 khách hàng. Ngoài ra có một hóa đơn mẫu và hai dòng chi tiết hóa đơn.
 
 Connection string giữ nguyên SQL Server LocalDB: `(localdb)\MSSQLLocalDB`, database `MiniSupermarketDb`. Cài workload SQL Server Express LocalDB và đảm bảo instance `MSSQLLocalDB` sẵn sàng trước khi cập nhật database hoặc chạy API.
 
@@ -46,10 +46,10 @@ Connection string giữ nguyên SQL Server LocalDB: `(localdb)\MSSQLLocalDB`, da
 Update-Database
 ```
 
-Thư mục `MiniSupermarket.API/Migrations` hiện có `InitialCreate` (tạo Categories, Products, Customers) và `AlignBuoi3SchemaAndCustomerSeed` (ProductName 200 → 150, PhoneNumber nvarchar(450) → varchar(15), MembershipRank max → 50, Address 250 → 200, cập nhật seed khách hàng từ 5 xuống 3). Migration mới cho sáu bảng chưa được tạo; migration cũ không bị xóa. Sau khi thêm các model User, Order, OrderDetail, tạo và áp dụng migration mới trong Package Manager Console:
+Thư mục `MiniSupermarket.API/Migrations` hiện có `InitialCreate` (tạo Categories, Products, Customers) và `AlignBuoi3SchemaAndCustomerSeed` (ProductName 200 → 150, PhoneNumber nvarchar(450) → varchar(15), MembershipRank max → 50, Address 250 → 200, cập nhật seed khách hàng từ 5 xuống 3). Migration `AddUsersOrdersTables` tạo các bảng Users, Orders và OrderDetails. Khi thêm các dữ liệu seed bổ sung ở trên, hãy tạo migration mới rồi áp dụng trong Package Manager Console; các migration cũ được giữ nguyên:
 
 ```powershell
-Add-Migration AddUsersOrdersAndOrderDetails
+Add-Migration AddMoreSampleData
 Update-Database
 ```
 
