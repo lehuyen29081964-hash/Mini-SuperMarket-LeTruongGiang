@@ -4,11 +4,11 @@
 
 ## Cấu trúc Solution
 
-- `MiniSupermarket.API`: REST API, controller xác thực và nghiệp vụ, model có kiểm tra dữ liệu bằng Data Annotations. Dữ liệu nhóm hàng và khách hàng hiện lưu In-Memory.
-- `MiniSupermarket.WinForms`: ứng dụng desktop gồm `FormLogin`, `FormCategoryManagement` và `FormCustomerManagement`; `ApiModels.cs` chứa các DTO, `SessionManager.cs` quản lý token và client gọi API.
+- `MiniSupermarket.API`: ASP.NET Core Web API, JWT, EF Core SQL Server, các model/controller nghiệp vụ và migration Code-First.
+- `MiniSupermarket.WinForms`: ứng dụng desktop gồm `FormLogin`, `FormCategoryManagement` và `FormCustomerManagement`; `ApiModels.cs` chứa DTO, `SessionManager.cs` quản lý JWT và client gọi API.
 - `Mini-SuperMarket-LeTruongGiang.sln`: solution gồm hai project trên.
 
-Dữ liệu In-Memory chỉ tồn tại trong phiên chạy API và được khởi tạo lại khi API khởi động lại.
+Dữ liệu được lưu trong SQL Server database `MiniSupermarketDb`; dữ liệu mẫu được khai báo bằng `HasData` trong `SupermarketDbContext` và được thêm khi chạy migration.
 
 ## Chức năng
 
@@ -20,9 +20,52 @@ Dữ liệu In-Memory chỉ tồn tại trong phiên chạy API và được kh�
 ### Khách hàng
 
 - Xem/tải danh sách, tìm theo tên hoặc số điện thoại, thêm mới, cập nhật và xóa.
-- Tên bắt buộc, từ 2 đến 100 ký tự; số điện thoại theo mẫu `0` kèm 9 chữ số; địa chỉ tối đa 250 ký tự; điểm từ 0 đến 1.000.000.
+- Tên bắt buộc, tối đa 100 ký tự; số điện thoại bắt buộc, tối đa 15 ký tự và được kiểm tra theo mẫu `0` kèm 9 chữ số; địa chỉ tối đa 200 ký tự.
+- Điểm tích lũy mặc định là 0; hạng mặc định là Chuẩn (tối đa 50 ký tự). Hạng có thể chọn: Chuẩn, Bạc, Vàng, Bạch Kim.
 - Số điện thoại phải duy nhất; trùng số điện thoại API trả `409 Conflict`.
-- Hạng thẻ có thể chọn: Chuẩn, Bạc, Vàng, Bạch Kim. Mặc định là Chuẩn.
+
+### Sản phẩm (Buổi 3)
+
+- Xem danh sách sản phẩm kèm nhóm hàng, xem chi tiết, tìm theo tên/mã vạch và lọc theo nhóm hàng.
+- Thêm, cập nhật, xóa sản phẩm; API kiểm tra nhóm hàng tồn tại trước khi thêm hoặc sửa.
+- Sản phẩm có mã vạch, tên, giá, số lượng tồn và khóa ngoại `CategoryId`.
+
+## SQL Server và EF Core Code-First (Buổi 3)
+
+Database có sáu bảng nghiệp vụ: `Users` (tài khoản/nhân viên), `Categories` (nhóm hàng), `Products` (sản phẩm), `Customers` (khách hàng), `Orders` (hóa đơn) và `OrderDetails` (chi tiết hóa đơn). `Orders.UserId` tham chiếu `Users`, `Orders.CustomerId` tham chiếu tùy chọn `Customers`, `OrderDetails.OrderId` tham chiếu `Orders`, và `OrderDetails.ProductId` tham chiếu `Products`; `Products.CategoryId` tham chiếu `Categories`. Username, mã hóa đơn và số điện thoại có unique index. Seed giữ nguyên 5 nhóm hàng, 6 sản phẩm và 3 khách hàng hiện tại; bổ sung hai tài khoản, một hóa đơn và hai dòng chi tiết hóa đơn mẫu.
+
+Connection string giữ nguyên SQL Server LocalDB: `(localdb)\MSSQLLocalDB`, database `MiniSupermarketDb`. Cài workload SQL Server Express LocalDB và đảm bảo instance `MSSQLLocalDB` sẵn sàng trước khi cập nhật database hoặc chạy API.
+
+Để tạo database hoặc cập nhật database đang có trong Visual Studio:
+
+1. Mở **Tools → NuGet Package Manager → Package Manager Console**.
+2. Chọn `MiniSupermarket.API` làm **Default project** và đảm bảo API là **Startup Project**.
+3. Chạy lệnh để áp dụng lần lượt các migration đã có (không tạo migration InitialCreate trùng tên):
+
+```powershell
+Update-Database
+```
+
+Thư mục `MiniSupermarket.API/Migrations` hiện có `InitialCreate` (tạo Categories, Products, Customers) và `AlignBuoi3SchemaAndCustomerSeed` (ProductName 200 → 150, PhoneNumber nvarchar(450) → varchar(15), MembershipRank max → 50, Address 250 → 200, cập nhật seed khách hàng từ 5 xuống 3). Migration mới cho sáu bảng chưa được tạo; migration cũ không bị xóa. Sau khi thêm các model User, Order, OrderDetail, tạo và áp dụng migration mới trong Package Manager Console:
+
+```powershell
+Add-Migration AddUsersOrdersAndOrderDetails
+Update-Database
+```
+
+Khi thay đổi schema sau này, tạo migration mới rồi cập nhật database:
+
+```powershell
+Add-Migration <MigrationName>
+Update-Database
+```
+
+Có thể dùng .NET CLI từ thư mục solution (cài EF CLI một lần nếu máy chưa có):
+
+```powershell
+dotnet tool install --global dotnet-ef --version 8.0.11
+dotnet ef database update --project MiniSupermarket.API
+```
 
 ## JWT và phân quyền
 
@@ -64,6 +107,13 @@ API HTTP mặc định: `http://localhost:5091`; Swagger UI: `http://localhost:5
 | `POST` | `/api/customers` | Admin, Cashier | Thêm khách hàng |
 | `PUT` | `/api/customers/{id}` | Admin, Cashier | Sửa khách hàng |
 | `DELETE` | `/api/customers/{id}` | Admin | Xóa khách hàng |
+| `GET` | `/api/products` | Người dùng đã xác thực | Danh sách sản phẩm kèm nhóm hàng |
+| `GET` | `/api/products/{id}` | Người dùng đã xác thực | Chi tiết sản phẩm |
+| `GET` | `/api/products/search?keyword={keyword}` | Người dùng đã xác thực | Tìm theo tên hoặc mã vạch |
+| `GET` | `/api/products/by-category/{categoryId}` | Người dùng đã xác thực | Lọc sản phẩm theo nhóm hàng |
+| `POST` | `/api/products` | Người dùng đã xác thực | Thêm sản phẩm |
+| `PUT` | `/api/products/{id}` | Người dùng đã xác thực | Cập nhật sản phẩm |
+| `DELETE` | `/api/products/{id}` | Admin | Xóa sản phẩm |
 
 ## Chạy trong Visual Studio
 
