@@ -1,11 +1,11 @@
 # MiniSupermarket
 
-Đồ án quản lý siêu thị mini gồm backend ASP.NET Core Web API và giao diện Windows Forms trên .NET 8. Hệ thống quản lý nhóm hàng, khách hàng và xác thực người dùng bằng JWT.
+Đồ án quản lý siêu thị mini gồm backend ASP.NET Core Web API và giao diện Windows Forms trên .NET 8. Hệ thống quản lý nhóm hàng, sản phẩm, khách hàng, tài khoản và hóa đơn bằng SQL Server/EF Core, xác thực JWT và phân quyền Admin/Cashier/Warehouse.
 
 ## Cấu trúc Solution
 
 - `MiniSupermarket.API`: ASP.NET Core Web API, JWT, EF Core SQL Server, các model/controller nghiệp vụ và migration Code-First.
-- `MiniSupermarket.WinForms`: ứng dụng desktop gồm `FormLogin`, `FormCategoryManagement` và `FormCustomerManagement`; `ApiModels.cs` chứa DTO, `SessionManager.cs` quản lý JWT và client gọi API.
+- `MiniSupermarket.WinForms`: ứng dụng desktop gồm `FormLogin`, `FormMainShell` và các màn hình `FormPOS`, `FormCategoryManagement`, `FormProductManagement`, `FormCustomerManagement`, `FormQuickReport`, `FormUserManagement`; `ApiModels.cs` chứa DTO, `SessionManager.cs` quản lý JWT và client gọi API.
 - `Mini-SuperMarket-LeTruongGiang.sln`: solution gồm hai project trên.
 
 Dữ liệu được lưu trong SQL Server database `MiniSupermarketDb`; dữ liệu mẫu được khai báo bằng `HasData` trong `SupermarketDbContext` và được thêm khi chạy migration.
@@ -32,7 +32,7 @@ Dữ liệu được lưu trong SQL Server database `MiniSupermarketDb`; dữ li
 
 ## SQL Server và EF Core Code-First (Buổi 3)
 
-Database có sáu bảng nghiệp vụ: `Users` (tài khoản/nhân viên), `Categories` (nhóm hàng), `Products` (sản phẩm), `Customers` (khách hàng), `Orders` (hóa đơn) và `OrderDetails` (chi tiết hóa đơn). `Orders.UserId` tham chiếu `Users`, `Orders.CustomerId` tham chiếu tùy chọn `Customers`, `OrderDetails.OrderId` tham chiếu `Orders`, và `OrderDetails.ProductId` tham chiếu `Products`; `Products.CategoryId` tham chiếu `Categories`. Username, mã hóa đơn và số điện thoại có unique index. Seed gồm 5 nhóm hàng, 14 sản phẩm, 8 khách hàng và 15 tài khoản; giữ các dữ liệu gốc, đồng thời thêm 13 tài khoản, 8 sản phẩm và 5 khách hàng. Ngoài ra có một hóa đơn mẫu và hai dòng chi tiết hóa đơn.
+Database có sáu bảng nghiệp vụ: `Users` (tài khoản/nhân viên), `Categories` (nhóm hàng), `Products` (sản phẩm), `Customers` (khách hàng), `Orders` (hóa đơn) và `OrderDetails` (chi tiết hóa đơn). `Orders.UserId` tham chiếu `Users`, `Orders.CustomerId` tham chiếu tùy chọn `Customers`, `OrderDetails.OrderId` tham chiếu `Orders`, và `OrderDetails.ProductId` tham chiếu `Products`; `Products.CategoryId` tham chiếu `Categories`. Username, mã hóa đơn và số điện thoại có unique index. Seed có 5 nhóm hàng, 14 sản phẩm, 8 khách hàng và 17 tài khoản (Admin, Cashier, Warehouse); dữ liệu gốc, một hóa đơn mẫu và hai dòng chi tiết hóa đơn được giữ lại.
 
 Connection string giữ nguyên SQL Server LocalDB: `(localdb)\MSSQLLocalDB`, database `MiniSupermarketDb`. Cài workload SQL Server Express LocalDB và đảm bảo instance `MSSQLLocalDB` sẵn sàng trước khi cập nhật database hoặc chạy API.
 
@@ -46,10 +46,9 @@ Connection string giữ nguyên SQL Server LocalDB: `(localdb)\MSSQLLocalDB`, da
 Update-Database
 ```
 
-Thư mục `MiniSupermarket.API/Migrations` hiện có `InitialCreate` (tạo Categories, Products, Customers) và `AlignBuoi3SchemaAndCustomerSeed` (ProductName 200 → 150, PhoneNumber nvarchar(450) → varchar(15), MembershipRank max → 50, Address 250 → 200, cập nhật seed khách hàng từ 5 xuống 3). Migration `AddUsersOrdersTables` tạo các bảng Users, Orders và OrderDetails. Khi thêm các dữ liệu seed bổ sung ở trên, hãy tạo migration mới rồi áp dụng trong Package Manager Console; các migration cũ được giữ nguyên:
+Thư mục `MiniSupermarket.API/Migrations` giữ các migration `InitialCreate`, `AlignBuoi3SchemaAndCustomerSeed`, `AddUsersOrdersTables`, `AddMoreSampleData` và `SyncBuoi4Users`. Migration cuối cập nhật admin_backup và thêm ware05/supervisor. Khi pull code mới, chọn `MiniSupermarket.API` làm Default project trong Package Manager Console rồi chạy `Update-Database` để áp dụng các migration còn pending; không cần tạo lại migration:
 
 ```powershell
-Add-Migration AddMoreSampleData
 Update-Database
 ```
 
@@ -69,19 +68,20 @@ dotnet ef database update --project MiniSupermarket.API
 
 ## JWT và phân quyền
 
-`FormLogin` gửi thông tin đăng nhập đến `POST /api/auth/login`. `AuthController` xác thực tài khoản, phát hành JWT có thời hạn 2 giờ và trả về `{ success, token, role }`. `SessionManager` lưu token/vai trò và gắn `Authorization: Bearer <token>` cho các request từ các form quản lý.
+`FormLogin` gửi thông tin đăng nhập đến `POST /api/auth/login`. `AuthController` tra cứu User trong SQL Server, băm mật khẩu bằng SHA-256, chặn tài khoản không hoạt động và phát hành JWT có thời hạn 2 giờ. `SessionManager` lưu token/vai trò và gắn `Authorization: Bearer <token>` cho các request từ các form quản lý.
 
-Tài khoản dùng cho bài thực hành:
+Tất cả tài khoản kiểm thử dùng mật khẩu `123456`:
 
-| Tên đăng nhập | Mật khẩu | Vai trò |
+| Tên đăng nhập | Vai trò | Trạng thái |
 |---|---|---|
-| `admin` | `123456` | Admin |
-| `cashier` | `123456` | Cashier |
+| `admin`, `admin01`, `admin02`, `admin_backup`, `supervisor` | Admin | Hoạt động |
+| `cashier`, `cashier01`, `cashier02`, `cashier03`, `cashier04`, `cashier05`, `cashier06` | Cashier | Hoạt động |
+| `ware01`, `ware02`, `ware03`, `ware04`, `ware05` | Warehouse | Hoạt động |
 
-- Cả Admin và Cashier được truy cập CRUD/tìm kiếm nhóm hàng và khách hàng.
-- `GET /api/categories/admin-dashboard` chỉ dành cho Admin.
-- `GET /api/categories/staff-pos` dành cho Admin và Cashier.
-- Chỉ Admin được xóa khách hàng; giao diện cũng khóa nút xóa với Cashier.
+- **Admin:** POS, Danh mục, Sản phẩm, Khách hàng, Báo cáo và Quản trị tài khoản.
+- **Cashier:** POS và Khách hàng; thanh toán và tra cứu sản phẩm/khách hàng.
+- **Warehouse:** Danh mục và Sản phẩm; không có lối vào màn hình khách hàng.
+- Chỉ Admin xem báo cáo, quản lý tài khoản và xóa sản phẩm/khách hàng. Server cũng áp dụng `[Authorize(Roles = "Admin")]` cho chức năng Admin.
 - Swagger dùng HTTP Bearer/JWT. Đăng nhập qua endpoint trên, sao chép token vào nút **Authorize**; Swagger tự thêm tiền tố Bearer.
 
 Khóa ký JWT mẫu được cấu hình tại `MiniSupermarket.API/appsettings.json`. Với triển khai thực tế, hãy thay khóa mẫu bằng secret an toàn được quản lý ngoài mã nguồn.
@@ -93,12 +93,12 @@ API HTTP mặc định: `http://localhost:5091`; Swagger UI: `http://localhost:5
 | Method | Endpoint | Quyền | Mô tả |
 |---|---|---|---|
 | `POST` | `/api/auth/login` | Công khai | Đăng nhập và nhận JWT |
-| `GET` | `/api/categories` | Admin, Cashier | Danh sách nhóm hàng |
-| `GET` | `/api/categories/{id}` | Admin, Cashier | Chi tiết nhóm hàng |
-| `GET` | `/api/categories/search?keyword={keyword}` | Admin, Cashier | Tìm nhóm hàng |
-| `POST` | `/api/categories` | Admin, Cashier | Thêm nhóm hàng |
-| `PUT` | `/api/categories/{id}` | Admin, Cashier | Sửa nhóm hàng |
-| `DELETE` | `/api/categories/{id}` | Admin, Cashier | Xóa nhóm hàng |
+| `GET` | `/api/categories` | Admin, Warehouse | Danh sách nhóm hàng |
+| `GET` | `/api/categories/{id}` | Admin, Warehouse | Chi tiết nhóm hàng |
+| `GET` | `/api/categories/search?keyword={keyword}` | Admin, Warehouse | Tìm nhóm hàng |
+| `POST` | `/api/categories` | Admin, Warehouse | Thêm nhóm hàng |
+| `PUT` | `/api/categories/{id}` | Admin, Warehouse | Sửa nhóm hàng |
+| `DELETE` | `/api/categories/{id}` | Admin, Warehouse | Xóa nhóm hàng |
 | `GET` | `/api/categories/admin-dashboard` | Admin | Endpoint dashboard |
 | `GET` | `/api/categories/staff-pos` | Admin, Cashier | Endpoint POS |
 | `GET` | `/api/customers` | Admin, Cashier | Danh sách khách hàng |
@@ -110,10 +110,21 @@ API HTTP mặc định: `http://localhost:5091`; Swagger UI: `http://localhost:5
 | `GET` | `/api/products` | Người dùng đã xác thực | Danh sách sản phẩm kèm nhóm hàng |
 | `GET` | `/api/products/{id}` | Người dùng đã xác thực | Chi tiết sản phẩm |
 | `GET` | `/api/products/search?keyword={keyword}` | Người dùng đã xác thực | Tìm theo tên hoặc mã vạch |
+| `GET` | `/api/products/barcode/{barcode}` | Người dùng đã xác thực | Tra cứu sản phẩm bằng barcode cho POS |
 | `GET` | `/api/products/by-category/{categoryId}` | Người dùng đã xác thực | Lọc sản phẩm theo nhóm hàng |
-| `POST` | `/api/products` | Người dùng đã xác thực | Thêm sản phẩm |
-| `PUT` | `/api/products/{id}` | Người dùng đã xác thực | Cập nhật sản phẩm |
+| `POST` | `/api/products` | Admin, Warehouse | Thêm sản phẩm |
+| `PUT` | `/api/products/{id}` | Admin, Warehouse | Cập nhật sản phẩm |
 | `DELETE` | `/api/products/{id}` | Admin | Xóa sản phẩm |
+| `GET` | `/api/users` | Admin | Danh sách tài khoản, không trả mật khẩu |
+| `POST` | `/api/users` | Admin | Tạo tài khoản |
+| `PUT` | `/api/users/{id}/reset-password` | Admin | Đặt lại mật khẩu |
+| `PATCH` | `/api/users/{id}/toggle-active` | Admin | Khóa/mở khóa tài khoản (không tự khóa chính mình) |
+| `POST` | `/api/orders/checkout` | Admin, Cashier | Thanh toán, trừ tồn kho, ghi hóa đơn và cập nhật điểm |
+| `GET` | `/api/orders/quick-report?date={yyyy-MM-dd}` | Admin | Báo cáo doanh thu và sản phẩm bán chạy theo ngày |
+
+## Buổi 4: POS, tài khoản và phân quyền
+
+`FormMainShell` là cửa sổ chính sau đăng nhập; điều hướng theo vai trò tới `FormPOS`, `FormCategoryManagement`, `FormProductManagement`, `FormCustomerManagement`, `FormQuickReport` và `FormUserManagement`. POS tra cứu barcode, liên kết khách hàng theo số điện thoại và gửi thanh toán tới API. Báo cáo xem số hóa đơn, doanh thu và sản phẩm bán chạy; quản trị tài khoản cho phép Admin tạo user, đặt lại mật khẩu và khóa/mở khóa.
 
 ## Chạy trong Visual Studio
 

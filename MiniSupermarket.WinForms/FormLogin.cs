@@ -9,7 +9,6 @@ namespace MiniSupermarket.WinForms
         {
             InitializeComponent();
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.TopMost = true;
             txtPass.UseSystemPasswordChar = true;
         }
 
@@ -46,12 +45,15 @@ namespace MiniSupermarket.WinForms
 
                 SessionManager.JwtToken = result.GetProperty("token").GetString()
                     ?? throw new InvalidOperationException("Phản hồi đăng nhập không chứa token.");
+                SessionManager.CurrentUsername = result.TryGetProperty("username", out var usernameElement)
+                    ? usernameElement.GetString() ?? username
+                    : username;
                 SessionManager.CurrentRole = result.GetProperty("role").GetString()
                     ?? throw new InvalidOperationException("Phản hồi đăng nhập không chứa role.");
 
                 MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                using var mainForm = new FormCategoryManagement();
+                using var mainForm = new FormMainShell();
                 Hide();
                 mainForm.ShowDialog();
                 Close();

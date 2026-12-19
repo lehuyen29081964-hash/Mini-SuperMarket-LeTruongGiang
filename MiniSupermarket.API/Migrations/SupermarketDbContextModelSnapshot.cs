@@ -645,11 +645,31 @@ namespace MiniSupermarket.API.Migrations
                         {
                             UserId = 15,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FullName = "Tài khoản dự phòng",
-                            IsActive = false,
+                            FullName = "Đặng Hỗ Trợ",
+                            IsActive = true,
                             PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
                             Role = "Admin",
                             Username = "admin_backup"
+                        },
+                        new
+                        {
+                            UserId = 16,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Trương Vận Chuyển",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Warehouse",
+                            Username = "ware05"
+                        },
+                        new
+                        {
+                            UserId = 17,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Mai Giám Sát",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Admin",
+                            Username = "supervisor"
                         });
                 });
 

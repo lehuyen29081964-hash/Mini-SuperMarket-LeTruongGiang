@@ -21,6 +21,20 @@ namespace MiniSupermarket.API.Controllers
             return Ok(products);
         }
 
+        [HttpGet("barcode/{barcode}")]
+        public async Task<IActionResult> GetByBarcode(string barcode)
+        {
+            var trimmed = barcode.Trim();
+            var product = await dbContext.Products
+                .AsNoTracking()
+                .Include(item => item.Category)
+                .FirstOrDefaultAsync(item => item.Barcode == trimmed);
+
+            return product is null
+                ? NotFound(new { message = "Không tìm thấy sản phẩm có mã vạch này!" })
+                : Ok(product);
+        }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -62,6 +76,7 @@ namespace MiniSupermarket.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Create([FromBody] Product newProduct)
         {
             if (!await dbContext.Categories.AnyAsync(category => category.CategoryId == newProduct.CategoryId))
@@ -76,6 +91,7 @@ namespace MiniSupermarket.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Update(int id, [FromBody] Product updateProduct)
         {
             var product = await dbContext.Products.FindAsync(id);
