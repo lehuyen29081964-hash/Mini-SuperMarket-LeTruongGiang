@@ -137,6 +137,51 @@ namespace MiniSupermarket.API.Migrations
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0983344556",
                             RewardPoints = 10
+                        },
+                        new
+                        {
+                            CustomerId = 4,
+                            Address = "TP. Thủ Đức, TP.HCM",
+                            CustomerName = "Phạm Minh Đức",
+                            MembershipRank = "Vàng",
+                            PhoneNumber = "0905123456",
+                            RewardPoints = 220
+                        },
+                        new
+                        {
+                            CustomerId = 5,
+                            Address = "Long Bình, TP.HCM",
+                            CustomerName = "Hoàng Thị Ngọc",
+                            MembershipRank = "Bạc",
+                            PhoneNumber = "0912345678",
+                            RewardPoints = 120
+                        },
+                        new
+                        {
+                            CustomerId = 6,
+                            Address = "Bình Thạnh, TP.HCM",
+                            CustomerName = "Đỗ Quang Vinh",
+                            MembershipRank = "Bạc",
+                            PhoneNumber = "0938765432",
+                            RewardPoints = 80
+                        },
+                        new
+                        {
+                            CustomerId = 7,
+                            Address = "Gò Vấp, TP.HCM",
+                            CustomerName = "Vũ Thị Thảo",
+                            MembershipRank = "Chuẩn",
+                            PhoneNumber = "0977654321",
+                            RewardPoints = 35
+                        },
+                        new
+                        {
+                            CustomerId = 8,
+                            Address = "Quận 1, TP.HCM",
+                            CustomerName = "Bùi Anh Khoa",
+                            MembershipRank = "Chuẩn",
+                            PhoneNumber = "0989112233",
+                            RewardPoints = 0
                         });
                 });
 
@@ -339,6 +384,78 @@ namespace MiniSupermarket.API.Migrations
                             Price = 28000m,
                             ProductName = "Nước mắm",
                             StockQuantity = 40
+                        },
+                        new
+                        {
+                            ProductId = 7,
+                            Barcode = "893500100101",
+                            CategoryId = 1,
+                            Price = 28000m,
+                            ProductName = "Bánh quy bơ Cosy 144g",
+                            StockQuantity = 50
+                        },
+                        new
+                        {
+                            ProductId = 8,
+                            Barcode = "893500100102",
+                            CategoryId = 1,
+                            Price = 18000m,
+                            ProductName = "Kẹo dẻo trái cây Chupa Chups",
+                            StockQuantity = 80
+                        },
+                        new
+                        {
+                            ProductId = 9,
+                            Barcode = "893500100103",
+                            CategoryId = 2,
+                            Price = 12000m,
+                            ProductName = "Trà xanh không độ 455ml",
+                            StockQuantity = 120
+                        },
+                        new
+                        {
+                            ProductId = 10,
+                            Barcode = "893500100104",
+                            CategoryId = 2,
+                            Price = 6000m,
+                            ProductName = "Nước khoáng Lavie 500ml",
+                            StockQuantity = 200
+                        },
+                        new
+                        {
+                            ProductId = 11,
+                            Barcode = "893500100105",
+                            CategoryId = 3,
+                            Price = 36000m,
+                            ProductName = "Sữa tươi Vinamilk 1L",
+                            StockQuantity = 40
+                        },
+                        new
+                        {
+                            ProductId = 12,
+                            Barcode = "893500100106",
+                            CategoryId = 3,
+                            Price = 26000m,
+                            ProductName = "Sữa chua ăn ít đường lốc 4",
+                            StockQuantity = 60
+                        },
+                        new
+                        {
+                            ProductId = 13,
+                            Barcode = "893500100107",
+                            CategoryId = 4,
+                            Price = 4500m,
+                            ProductName = "Mì Hảo Hảo tôm chua cay",
+                            StockQuantity = 300
+                        },
+                        new
+                        {
+                            ProductId = 14,
+                            Barcode = "893500100108",
+                            CategoryId = 5,
+                            Price = 58000m,
+                            ProductName = "Dầu ăn Simply đậu nành 1L",
+                            StockQuantity = 35
                         });
                 });
 
@@ -403,6 +520,136 @@ namespace MiniSupermarket.API.Migrations
                             PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
                             Role = "Cashier",
                             Username = "cashier"
+                        },
+                        new
+                        {
+                            UserId = 3,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Nguyễn Minh Quản",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Admin",
+                            Username = "admin01"
+                        },
+                        new
+                        {
+                            UserId = 4,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Trần Hoàng Nam",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Admin",
+                            Username = "admin02"
+                        },
+                        new
+                        {
+                            UserId = 5,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Lê Thị Mai",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Cashier",
+                            Username = "cashier01"
+                        },
+                        new
+                        {
+                            UserId = 6,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Phạm Quốc Huy",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Cashier",
+                            Username = "cashier02"
+                        },
+                        new
+                        {
+                            UserId = 7,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Võ Thị Lan",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Cashier",
+                            Username = "cashier03"
+                        },
+                        new
+                        {
+                            UserId = 8,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Đặng Văn Tuấn",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Cashier",
+                            Username = "cashier04"
+                        },
+                        new
+                        {
+                            UserId = 9,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Bùi Thị Hạnh",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Cashier",
+                            Username = "cashier05"
+                        },
+                        new
+                        {
+                            UserId = 10,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Huỳnh Gia Bảo",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Cashier",
+                            Username = "cashier06"
+                        },
+                        new
+                        {
+                            UserId = 11,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Nguyễn Văn Kho",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Warehouse",
+                            Username = "ware01"
+                        },
+                        new
+                        {
+                            UserId = 12,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Đỗ Thành Đạt",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Warehouse",
+                            Username = "ware02"
+                        },
+                        new
+                        {
+                            UserId = 13,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Ngô Thị Thu",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Warehouse",
+                            Username = "ware03"
+                        },
+                        new
+                        {
+                            UserId = 14,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Lý Minh Quân",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Warehouse",
+                            Username = "ware04"
+                        },
+                        new
+                        {
+                            UserId = 15,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Tài khoản dự phòng",
+                            IsActive = false,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Admin",
+                            Username = "admin_backup"
                         });
                 });
 
