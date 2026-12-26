@@ -32,12 +32,14 @@ namespace MiniSupermarket.API.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> GetAll()
         {
             return Ok(await dbContext.Categories.AsNoTracking().ToListAsync());
         }
 
         [HttpGet("{id}")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> GetById(int id)
         {
             var category = await dbContext.Categories.FindAsync(id);
@@ -47,6 +49,7 @@ namespace MiniSupermarket.API.Controllers
         }
 
         [HttpGet("search")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Search([FromQuery] string? keyword)
         {
             if (string.IsNullOrWhiteSpace(keyword))
@@ -62,6 +65,7 @@ namespace MiniSupermarket.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Create([FromBody] Category newCategory)
         {
             if (!ModelState.IsValid)
@@ -80,6 +84,7 @@ namespace MiniSupermarket.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Update(int id, [FromBody] Category updateCategory)
         {
             var category = await dbContext.Categories.FindAsync(id);
@@ -95,6 +100,7 @@ namespace MiniSupermarket.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Delete(int id)
         {
             var category = await dbContext.Categories.FindAsync(id);

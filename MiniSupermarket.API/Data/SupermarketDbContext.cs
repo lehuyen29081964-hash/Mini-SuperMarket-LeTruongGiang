@@ -67,7 +67,9 @@ namespace MiniSupermarket.API.Data
                 new User { UserId = 12, Username = "ware02", PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92", FullName = "Đỗ Thành Đạt", Role = "Warehouse", IsActive = true, CreatedAt = new DateTime(2026, 1, 1) },
                 new User { UserId = 13, Username = "ware03", PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92", FullName = "Ngô Thị Thu", Role = "Warehouse", IsActive = true, CreatedAt = new DateTime(2026, 1, 1) },
                 new User { UserId = 14, Username = "ware04", PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92", FullName = "Lý Minh Quân", Role = "Warehouse", IsActive = true, CreatedAt = new DateTime(2026, 1, 1) },
-                new User { UserId = 15, Username = "admin_backup", PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92", FullName = "Tài khoản dự phòng", Role = "Admin", IsActive = false, CreatedAt = new DateTime(2026, 1, 1) });
+                new User { UserId = 15, Username = "admin_backup", PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92", FullName = "Đặng Hỗ Trợ", Role = "Admin", IsActive = true, CreatedAt = new DateTime(2026, 1, 1) },
+                new User { UserId = 16, Username = "ware05", PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92", FullName = "Trương Vận Chuyển", Role = "Warehouse", IsActive = true, CreatedAt = new DateTime(2026, 1, 1) },
+                new User { UserId = 17, Username = "supervisor", PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92", FullName = "Mai Giám Sát", Role = "Admin", IsActive = true, CreatedAt = new DateTime(2026, 1, 1) });
 
             modelBuilder.Entity<Category>().HasData(
                 new Category { CategoryId = 1, CategoryName = "Bánh kẹo & Đồ ăn vặt", Description = "Snack, bánh quy, kẹo dẻo" },

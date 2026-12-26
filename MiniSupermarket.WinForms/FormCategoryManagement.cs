@@ -70,6 +70,7 @@ namespace MiniSupermarket.WinForms
         private async void FormCategoryManagement_Load(object sender, EventArgs e)
         {
             this.Text = $"Quản lý Nhóm hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+            btnOpenCustomers.Visible = string.Equals(SessionManager.CurrentRole, "Admin", StringComparison.OrdinalIgnoreCase);
             await LoadDataAsync();
         }
 
