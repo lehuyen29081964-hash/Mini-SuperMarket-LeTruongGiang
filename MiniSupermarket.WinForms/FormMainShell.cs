@@ -16,6 +16,8 @@ namespace MiniSupermarket.WinForms
         private readonly Button _categoryButton = CreateNavigationButton("Quản lý Danh mục");
         private readonly Button _productButton = CreateNavigationButton("Quản lý Sản phẩm");
         private readonly Button _customerButton = CreateNavigationButton("Quản lý Khách hàng");
+        private readonly Button _ordersButton = CreateNavigationButton("Quản lý Hóa đơn");
+        private readonly Button _orderDetailsButton = CreateNavigationButton("Chi tiết hóa đơn");
         private readonly Button _reportsButton = CreateNavigationButton("Báo cáo Doanh thu");
         private readonly Button _userManageButton = CreateNavigationButton("Quản trị Tài khoản");
         private readonly Button _logoutButton = CreateNavigationButton("Đăng xuất");
@@ -28,6 +30,8 @@ namespace MiniSupermarket.WinForms
             _categoryButton.Click += (_, _) => OpenForRole("Admin", "Warehouse", new FormCategoryManagement(), "QUẢN LÝ DANH MỤC NHÓM HÀNG", _categoryButton);
             _productButton.Click += (_, _) => OpenForRole("Admin", "Warehouse", new FormProductManagement(), "QUẢN LÝ SẢN PHẨM & KHO HÀNG", _productButton);
             _customerButton.Click += (_, _) => OpenForRole("Admin", "Cashier", new FormCustomerManagement(), "QUẢN LÝ KHÁCH HÀNG & TÍCH ĐIỂM", _customerButton);
+            _ordersButton.Click += (_, _) => OpenForRole("Admin", "Cashier", new FormOrderManagement(), "QUẢN LÝ HÓA ĐƠN", _ordersButton);
+            _orderDetailsButton.Click += (_, _) => OpenForRole("Admin", "Cashier", new FormOrderDetailManagement(), "CHI TIẾT HÓA ĐƠN", _orderDetailsButton);
             _reportsButton.Click += (_, _) => OpenForRole("Admin", new FormQuickReport(), "BÁO CÁO DOANH THU & HIỆU SUẤT", _reportsButton);
             _userManageButton.Click += (_, _) => OpenForRole("Admin", new FormUserManagement(), "QUẢN TRỊ TÀI KHOẢN VÀ PHÂN QUYỀN", _userManageButton);
             _logoutButton.Click += btnLogout_Click;
@@ -59,7 +63,7 @@ namespace MiniSupermarket.WinForms
             _navigation.FlowDirection = FlowDirection.TopDown;
             _navigation.WrapContents = false;
             _navigation.AutoScroll = true;
-            _navigation.Controls.AddRange([_posButton, _categoryButton, _productButton, _customerButton, _reportsButton, _userManageButton]);
+            _navigation.Controls.AddRange([_posButton, _categoryButton, _productButton, _customerButton, _ordersButton, _orderDetailsButton, _reportsButton, _userManageButton]);
 
             var footer = new Panel { Dock = DockStyle.Bottom, Height = 60, BackColor = Color.FromArgb(24, 30, 48), Padding = new Padding(12, 8, 12, 8) };
             _logoutButton.Dock = DockStyle.Fill;
@@ -137,6 +141,8 @@ namespace MiniSupermarket.WinForms
             _categoryButton.Visible = role.Equals("Admin", StringComparison.OrdinalIgnoreCase) || role.Equals("Warehouse", StringComparison.OrdinalIgnoreCase);
             _productButton.Visible = _categoryButton.Visible;
             _customerButton.Visible = _posButton.Visible;
+            _ordersButton.Visible = _posButton.Visible;
+            _orderDetailsButton.Visible = _posButton.Visible;
             _reportsButton.Visible = role.Equals("Admin", StringComparison.OrdinalIgnoreCase);
             _userManageButton.Visible = _reportsButton.Visible;
             return _posButton.Visible || _categoryButton.Visible;

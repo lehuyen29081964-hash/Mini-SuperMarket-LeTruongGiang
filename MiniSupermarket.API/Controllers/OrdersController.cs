@@ -12,6 +12,89 @@ namespace MiniSupermarket.API.Controllers;
 [Authorize]
 public class OrdersController(SupermarketDbContext dbContext) : ControllerBase
 {
+    [HttpGet]
+    [Authorize(Roles = "Admin,Cashier")]
+    public async Task<IActionResult> GetAllOrders()
+    {
+        var orders = await dbContext.Orders
+            .AsNoTracking()
+            .Include(order => order.User)
+            .Include(order => order.Customer)
+            .OrderByDescending(order => order.OrderDate)
+            .Select(order => new
+            {
+                order.OrderId,
+                order.OrderCode,
+                order.OrderDate,
+                CashierName = order.User != null ? order.User.FullName : string.Empty,
+                CustomerName = order.Customer != null ? order.Customer.CustomerName : "Khách vãng lai",
+                order.TotalAmount,
+                order.PaymentMethod,
+                order.Status
+            })
+            .ToListAsync();
+
+        return Ok(orders);
+    }
+
+    [HttpGet("details")]
+    [Authorize(Roles = "Admin,Cashier")]
+    public async Task<IActionResult> GetAllOrderDetails([FromQuery] string? keyword)
+    {
+        var query = dbContext.OrderDetails
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(keyword))
+        {
+            var trimmedKeyword = keyword.Trim();
+            query = query.Where(detail =>
+                (detail.Order != null && detail.Order.OrderCode.Contains(trimmedKeyword)) ||
+                (detail.Product != null && detail.Product.ProductName.Contains(trimmedKeyword)));
+        }
+
+        var details = await query
+            .OrderByDescending(detail => detail.OrderDetailId)
+            .Select(detail => new
+            {
+                detail.OrderDetailId,
+                detail.OrderId,
+                OrderCode = detail.Order != null ? detail.Order.OrderCode : string.Empty,
+                OrderDate = detail.Order != null ? (DateTime?)detail.Order.OrderDate : null,
+                detail.ProductId,
+                ProductName = detail.Product != null ? detail.Product.ProductName : string.Empty,
+                detail.Quantity,
+                detail.UnitPrice,
+                detail.SubTotal
+            })
+            .ToListAsync();
+
+        return Ok(details);
+    }
+
+    [HttpGet("{orderId:int}/details")]
+    [Authorize(Roles = "Admin,Cashier")]
+    public async Task<IActionResult> GetOrderDetails(int orderId)
+    {
+        var details = await dbContext.OrderDetails
+            .AsNoTracking()
+            .Include(detail => detail.Product)
+            .Where(detail => detail.OrderId == orderId)
+            .Select(detail => new
+            {
+                detail.OrderDetailId,
+                detail.OrderId,
+                detail.ProductId,
+                ProductName = detail.Product != null ? detail.Product.ProductName : string.Empty,
+                detail.Quantity,
+                detail.UnitPrice,
+                detail.SubTotal
+            })
+            .ToListAsync();
+
+        return Ok(details);
+    }
+
     [HttpPost("checkout")]
     [Authorize(Roles = "Admin,Cashier")]
     public async Task<IActionResult> Checkout([FromBody] CheckoutRequest request)

@@ -119,12 +119,15 @@ API HTTP mặc định: `http://localhost:5091`; Swagger UI: `http://localhost:5
 | `POST` | `/api/users` | Admin | Tạo tài khoản |
 | `PUT` | `/api/users/{id}/reset-password` | Admin | Đặt lại mật khẩu |
 | `PATCH` | `/api/users/{id}/toggle-active` | Admin | Khóa/mở khóa tài khoản (không tự khóa chính mình) |
+| `GET` | `/api/orders` | Admin, Cashier | Danh sách hóa đơn |
+| `GET` | `/api/orders/details?keyword={keyword}` | Admin, Cashier | Toàn bộ chi tiết, tìm theo mã hóa đơn hoặc tên sản phẩm |
+| `GET` | `/api/orders/{orderId}/details` | Admin, Cashier | Chi tiết của một hóa đơn |
 | `POST` | `/api/orders/checkout` | Admin, Cashier | Thanh toán, trừ tồn kho, ghi hóa đơn và cập nhật điểm |
 | `GET` | `/api/orders/quick-report?date={yyyy-MM-dd}` | Admin | Báo cáo doanh thu và sản phẩm bán chạy theo ngày |
 
 ## Buổi 4: POS, tài khoản và phân quyền
 
-`FormMainShell` là cửa sổ chính sau đăng nhập; điều hướng theo vai trò tới `FormPOS`, `FormCategoryManagement`, `FormProductManagement`, `FormCustomerManagement`, `FormQuickReport` và `FormUserManagement`. POS tra cứu barcode, liên kết khách hàng theo số điện thoại và gửi thanh toán tới API. Báo cáo xem số hóa đơn, doanh thu và sản phẩm bán chạy; quản trị tài khoản cho phép Admin tạo user, đặt lại mật khẩu và khóa/mở khóa.
+`FormMainShell` là cửa sổ chính sau đăng nhập; điều hướng theo vai trò tới `FormPOS`, `FormCategoryManagement`, `FormProductManagement`, `FormCustomerManagement`, `FormOrderManagement`, `FormOrderDetailManagement`, `FormQuickReport` và `FormUserManagement`. Admin và Cashier có thể mở riêng màn hình quản lý hóa đơn và tìm kiếm toàn bộ chi tiết hóa đơn; Warehouse không thấy hai nút này. POS tra cứu barcode, liên kết khách hàng theo số điện thoại và gửi thanh toán tới API. Báo cáo xem số hóa đơn, doanh thu và sản phẩm bán chạy; quản trị tài khoản cho phép Admin tạo user, đặt lại mật khẩu và khóa/mở khóa.
 
 ## Chạy trong Visual Studio
 
