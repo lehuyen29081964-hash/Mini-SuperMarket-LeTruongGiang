@@ -115,6 +115,15 @@ API HTTP mặc định: `http://localhost:5091`; Swagger UI: `http://localhost:5
 | `POST` | `/api/products` | Admin, Warehouse | Thêm sản phẩm |
 | `PUT` | `/api/products/{id}` | Admin, Warehouse | Cập nhật sản phẩm |
 | `DELETE` | `/api/products/{id}` | Admin | Xóa sản phẩm |
+| `GET` | `/api/ado-products/barcode/{barcode}` | Công khai | ADO.NET SqlDataReader tra cứu sản phẩm theo mã vạch |
+| `GET` | `/api/ado-products/disconnected-cache` | Công khai | ADO.NET DataTable tải danh sách sản phẩm |
+| `GET` | `/api/ado-products/filter-stock?minStock={minStock}` | Công khai | ADO.NET lọc tồn kho thấp |
+| `GET` | `/api/ado-products/count-by-category` | Công khai | ADO.NET đếm sản phẩm theo nhóm hàng |
+| `GET` | `/api/reports/revenue-by-cashier` | Công khai | Báo cáo doanh thu theo thu ngân bằng Stored Procedure |
+| `GET` | `/api/reports/revenue-by-date-range?fromDate={yyyy-MM-dd}&toDate={yyyy-MM-dd}` | Công khai | Báo cáo doanh thu theo khoảng ngày |
+| `GET` | `/api/reports/top-5-products` | Công khai | Top 5 sản phẩm bán chạy |
+| `POST` | `/api/checkout` | Công khai (phục vụ thực hành) | Thanh toán và cập nhật kho/điểm trong SqlTransaction |
+| `DELETE` | `/api/checkout/cancel/{orderId}` | Công khai (phục vụ thực hành) | Hủy hóa đơn, hoàn kho và điểm trong SqlTransaction |
 | `GET` | `/api/users` | Admin | Danh sách tài khoản, không trả mật khẩu |
 | `POST` | `/api/users` | Admin | Tạo tài khoản |
 | `PUT` | `/api/users/{id}/reset-password` | Admin | Đặt lại mật khẩu |
@@ -128,6 +137,14 @@ API HTTP mặc định: `http://localhost:5091`; Swagger UI: `http://localhost:5
 ## Buổi 4: POS, tài khoản và phân quyền
 
 `FormMainShell` là cửa sổ chính sau đăng nhập; điều hướng theo vai trò tới `FormPOS`, `FormCategoryManagement`, `FormProductManagement`, `FormCustomerManagement`, `FormOrderManagement`, `FormOrderDetailManagement`, `FormQuickReport` và `FormUserManagement`. Admin và Cashier có thể mở riêng màn hình quản lý hóa đơn và tìm kiếm toàn bộ chi tiết hóa đơn; Warehouse không thấy hai nút này. POS tra cứu barcode, liên kết khách hàng theo số điện thoại và gửi thanh toán tới API. Báo cáo xem số hóa đơn, doanh thu và sản phẩm bán chạy; quản trị tài khoản cho phép Admin tạo user, đặt lại mật khẩu và khóa/mở khóa.
+
+## Buổi 5: ADO.NET, Stored Procedure và SqlTransaction
+
+`Lab05_Tiet1_AdoNet` là ứng dụng console thực hành `ExecuteScalar`, `ExecuteNonQuery` với tham số, `SqlDataReader` và kiểm chứng `SqlTransaction.Rollback`; chạy bằng `dotnet run --project Lab05_Tiet1_AdoNet`.
+
+`AdoProductController` minh họa truy vấn SQL trực tiếp bằng `Microsoft.Data.SqlClient`: `SqlDataReader` cho tra cứu barcode/lọc tồn kho và `DataTable`/`SqlDataAdapter` cho cache disconnected/đếm sản phẩm theo nhóm hàng. `ReportsController` gọi Stored Procedure để báo cáo doanh thu theo thu ngân/khoảng ngày và top 5 sản phẩm bán chạy. `CheckoutController` minh họa thanh toán/hủy hóa đơn bằng `SqlTransaction`, lấy đơn giá từ database và hoàn tác các thay đổi nếu giao dịch lỗi.
+
+Các endpoint ADO.NET và checkout gồm `/api/ado-products/*`, `/api/reports/*` và `/api/checkout/*`. Trước khi gọi endpoint báo cáo, mở `Scripts/Buoi5_StoredProcedures.sql` trong SSMS, kết nối tới `(localdb)\\MSSQLLocalDB` và chạy script trên database `MiniSupermarketDb` để tạo ba Stored Procedure. Script sẽ thay thế các Stored Procedure cùng tên nếu đã tồn tại. Các endpoint đang để công khai để thực hành trên Swagger; cần thêm xác thực/phân quyền trước khi triển khai thực tế.
 
 ## Chạy trong Visual Studio
 
